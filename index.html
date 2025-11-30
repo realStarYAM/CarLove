@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarLove : Kiss, Drive, Crash ❤️🚗💥</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap');
+        
+        :root {
+            --neon-pink: #ff0080;
+            --neon-blue: #00d4ff;
+            --neon-purple: #b000ff;
+            --neon-green: #00ff88;
+            --neon-orange: #ff6b00;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0f0f1a 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        body.light-mode {
+            background: linear-gradient(135deg, #f0f0f5 0%, #e0e0e8 50%, #d0d0d8 100%);
+        }
+        
+        .title-font {
+            font-family: 'Orbitron', monospace;
+        }
+        
+        /* Neon glow effects */
+        .neon-text {
+            text-shadow: 
+                0 0 5px var(--neon-pink),
+                0 0 10px var(--neon-pink),
+                0 0 20px var(--neon-pink),
+                0 0 40px var(--neon-pink);
+        }
+        
+        .neon-blue {
+            text-shadow: 
+                0 0 5px var(--neon-blue),
+                0 0 10px var(--neon-blue),
+                0 0 20px var(--neon-blue);
+        }
+        
+        .neon-box {
+            box-shadow: 
+                0 0 5px var(--neon-purple),
+                0 0 10px var(--neon-purple),
+                inset 0 0 5px rgba(176, 0, 255, 0.2);
+        }
+        
+        /* Car card styling */
+        .car-card {
+            background: linear-gradient(180deg, rgba(20,20,30,0.9) 0%, rgba(10,10,20,0.95) 100%);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .car-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-pink), var(--neon-blue), var(--neon-purple));
+        }
+        
+        .car-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 10px 40px rgba(255,0,128,0.3),
+                0 0 20px rgba(0,212,255,0.2);
+        }
+        
+        .car-card.selected {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 30px rgba(0,255,136,0.5);
+        }
+        
+        .car-card.kiss-selected {
+            border-color: var(--neon-pink);
+            animation: kissGlow 0.5s ease;
+        }
+        
+        .car-card.drive-selected {
+            border-color: var(--neon-blue);
+            animation: driveGlow 0.5s ease;
+        }
+        
+        .car-card.crash-selected {
+            animation: crashShake 0.6s ease;
+        }
+        
+        @keyframes kissGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255,0,128,0.5); }
+            50% { box-shadow: 0 0 50px rgba(255,0,128,0.8); }
+        }
+        
+        @keyframes driveGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0,212,255,0.5); }
+            50% { box-shadow: 0 0 50px rgba(0,212,255,0.8); }
+        }
+        
+        @keyframes crashShake {
+            0%, 100% { transform: translateX(0) rotate(0); }
+            10% { transform: translateX(-15px) rotate(-5deg); }
+            20% { transform: translateX(15px) rotate(5deg); }
+            30% { transform: translateX(-10px) rotate(-3deg); }
+            40% { transform: translateX(10px) rotate(3deg); }
+            50% { transform: translateX(-5px) rotate(-1deg); }
+            60% { transform: translateX(5px) rotate(1deg); }
+            70% { transform: translateX(-3px); }
+            80% { transform: translateX(3px); }
+            90% { transform: translateX(-1px); }
+        }
+        
+        .crash-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle, rgba(255,0,0,0.7) 0%, rgba(0,0,0,0.9) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        
+        .crash-overlay.active {
+            opacity: 1;
+        }
+        
+        .crash-text {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #ff0000;
+            text-shadow: 
+                0 0 10px #ff0000,
+                0 0 20px #ff0000,
+                0 0 30px #ff0000;
+            animation: crashText 0.5s ease;
+        }
+        
+        @keyframes crashText {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Cracks overlay */
+        .cracks {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0 L45 30 L20 25 L35 50 L10 60 L40 70 L30 100 M50 0 L55 25 L80 30 L65 55 L90 65 L60 75 L70 100' stroke='%23fff' stroke-width='2' fill='none' opacity='0.8'/%3E%3C/svg%3E");
+            background-size: cover;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .cracks.active {
+            opacity: 0.9;
+            animation: cracksAppear 0.3s ease;
+        }
+        
+        @keyframes cracksAppear {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 0.9; transform: scale(1); }
+        }
+        
+        /* Action buttons */
+        .action-btn {
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .kiss-btn {
+            background: linear-gradient(135deg, #ff0080, #ff4da6);
+            color: white;
+            box-shadow: 0 5px 20px rgba(255,0,128,0.4);
+        }
+        
+        .kiss-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 40px rgba(255,0,128,0.6);
+        }
+        
+        .drive-btn {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: white;
+            box-shadow: 0 5px 20px rgba(0,212,255,0.4);
+        }
+        
+        .drive-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 40px rgba(0,212,255,0.6);
+        }
+        
+        .crash-btn {
+            background: linear-gradient(135deg, #ff6b00, #ff0000);
+            color: white;
+            box-shadow: 0 5px 20px rgba(255,107,0,0.4);
+        }
+        
+        .crash-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 40px rgba(255,0,0,0.6);
+        }
+        
+        /* XP Bar */
+        .xp-bar {
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-blue));
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--neon-green);
+        }
+        
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFall 3s ease-out forwards;
+        }
+        
+        @keyframes confettiFall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        /* Stats panel */
+        .stats-panel {
+            background: rgba(20,20,30,0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Floating hearts for kiss */
+        .floating-heart {
+            position: fixed;
+            font-size: 2rem;
+            pointer-events: none;
+            z-index: 9999;
+            animation: floatUp 1.5s ease-out forwards;
+        }
+        
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-200px) scale(1.5); opacity: 0; }
+        }
+        
+        /* Car image styling */
+        .car-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #1a1a2e, #2a2a4e);
+        }
+        
+        /* Pulse animation for selected card */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        .pulse {
+            animation: pulse 0.5s ease infinite;
+        }
+        
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .action-btn {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+            
+            .car-card {
+                margin-bottom: 1rem;
+            }
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.3);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-purple);
+            border-radius: 4px;
+        }
+        
+        /* Light mode overrides */
+        body.light-mode .car-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(240,240,245,0.95) 100%);
+            border-color: rgba(0,0,0,0.1);
+        }
+        
+        body.light-mode .stats-panel {
+            background: rgba(255,255,255,0.9);
+            border-color: rgba(0,0,0,0.1);
+        }
+        
+        body.light-mode .text-white {
+            color: #1a1a2e !important;
+        }
+        
+        body.light-mode .neon-text {
+            text-shadow: none;
+            color: var(--neon-pink);
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen">
+    <!-- Audio Context for sounds -->
+    <div id="app" class="container mx-auto px-4 py-6 max-w-7xl">
+        <!-- Header -->
+        <header class="text-center mb-6">
+            <h1 class="title-font text-4xl md:text-5xl font-black neon-text mb-2">
+                CarLove ❤️🚗💥
+            </h1>
+            <p class="text-xl text-gray-400 neon-blue">Kiss, Drive, Crash</p>
+        </header>
+        
+        <!-- Stats Bar -->
+        <div class="stats-panel p-4 mb-6">
+            <div class="flex flex-wrap justify-between items-center gap-4">
+                <!-- Level & XP -->
+                <div class="flex-1 min-w-[200px]">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-sm">Niveau <span id="level" class="text-xl font-bold text-cyan-400">1</span></span>
+                        <span class="text-sm text-gray-400"><span id="xp">0</span> / <span id="xpNeeded">100</span> XP</span>
+                    </div>
+                    <div class="xp-bar">
+                        <div id="xpFill" class="xp-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <!-- Streak -->
+                <div class="text-center px-4">
+                    <div class="text-2xl font-bold text-orange-400" id="streak">0</div>
+                    <div class="text-xs text-gray-400">🔥 Streak</div>
+                </div>
+                
+                <!-- Rounds -->
+                <div class="text-center px-4">
+                    <div class="text-2xl font-bold text-purple-400" id="rounds">0</div>
+                    <div class="text-xs text-gray-400">Rounds</div>
+                </div>
+                
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition">
+                    🌙 Thème
+                </button>
+            </div>
+        </div>
+        
+        <!-- Brand Wars -->
+        <div class="stats-panel p-4 mb-6">
+            <h3 class="text-lg font-bold mb-3 text-center">🏆 Guerres de Marques</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                <div class="bg-pink-900/30 p-3 rounded-lg border border-pink-500/30">
+                    <div class="text-2xl mb-1">❤️</div>
+                    <div class="text-sm text-gray-400">La plus kissée</div>
+                    <div id="mostKissed" class="font-bold text-pink-400">-</div>
+                </div>
+                <div class="bg-cyan-900/30 p-3 rounded-lg border border-cyan-500/30">
+                    <div class="text-2xl mb-1">🚗</div>
+                    <div class="text-sm text-gray-400">La plus conduite</div>
+                    <div id="mostDriven" class="font-bold text-cyan-400">-</div>
+                </div>
+                <div class="bg-red-900/30 p-3 rounded-lg border border-red-500/30">
+                    <div class="text-2xl mb-1">💥</div>
+                    <div class="text-sm text-gray-400">La plus crashée</div>
+                    <div id="mostCrashed" class="font-bold text-red-400">-</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Instructions -->
+        <div id="instructions" class="text-center mb-4 text-gray-400">
+            <p>Choisis une voiture puis clique sur ton action ! 🎮</p>
+        </div>
+        
+        <!-- Car Cards -->
+        <div id="carCards" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Cards will be injected here -->
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap justify-center gap-4 mb-8">
+            <button onclick="performAction('kiss')" class="action-btn kiss-btn" id="kissBtn" disabled>
+                ❤️ Kiss
+            </button>
+            <button onclick="performAction('drive')" class="action-btn drive-btn" id="driveBtn" disabled>
+                🚗 Drive
+            </button>
+            <button onclick="performAction('crash')" class="action-btn crash-btn" id="crashBtn" disabled>
+                💥 Crash
+            </button>
+        </div>
+        
+        <!-- Control Buttons -->
+        <div class="flex flex-wrap justify-center gap-4 mb-8">
+            <button onclick="newRound()" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg font-bold hover:scale-105 transition">
+                🔄 Nouveau Round
+            </button>
+            <button onclick="showLeaderboard()" class="px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 rounded-lg font-bold hover:scale-105 transition">
+                📊 Classement
+            </button>
+            <button onclick="resetGame()" class="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold transition">
+                🔁 Reset
+            </button>
+        </div>
+        
+        <!-- Leaderboard Modal -->
+        <div id="leaderboardModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden">
+            <div class="stats-panel p-6 max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold title-font neon-text">📊 Classement</h2>
+                    <button onclick="closeLeaderboard()" class="text-3xl hover:text-red-400">&times;</button>
+                </div>
+                <div id="leaderboardContent">
+                    <!-- Content injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 🚗 BASE DE DONNÉES DES VOITURES (100+)
+        // ==========================================
+        const cars = [
+            // FERRARI 🇮🇹
+            { brand: "Ferrari", model: "488 GTB", year: 2015, hp: 670, price: 250000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600" },
+            { brand: "Ferrari", model: "F8 Tributo", year: 2019, hp: 720, price: 280000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1592198084033-aade902d1aae?w=600" },
+            { brand: "Ferrari", model: "SF90 Stradale", year: 2020, hp: 1000, price: 500000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600" },
+            { brand: "Ferrari", model: "LaFerrari", year: 2013, hp: 963, price: 1500000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600" },
+            { brand: "Ferrari", model: "812 Superfast", year: 2017, hp: 800, price: 340000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=600" },
+            { brand: "Ferrari", model: "Roma", year: 2020, hp: 620, price: 220000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?w=600" },
+            { brand: "Ferrari", model: "Testarossa", year: 1984, hp: 390, price: 180000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1621135802920-133df287f89c?w=600" },
+            { brand: "Ferrari", model: "F40", year: 1987, hp: 478, price: 2500000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1514867644123-6385d58d3cd4?w=600" },
+            { brand: "Ferrari", model: "296 GTB", year: 2022, hp: 830, price: 320000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1632548260498-b7246fa466ea?w=600" },
+            { brand: "Ferrari", model: "Portofino M", year: 2021, hp: 620, price: 230000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1556800572-1b8aeef2c54f?w=600" },
+            
+            // LAMBORGHINI 🇮🇹
+            { brand: "Lamborghini", model: "Huracán EVO", year: 2019, hp: 640, price: 260000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600" },
+            { brand: "Lamborghini", model: "Aventador SVJ", year: 2018, hp: 770, price: 520000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?w=600" },
+            { brand: "Lamborghini", model: "Urus", year: 2018, hp: 650, price: 220000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1606220838315-056192d5e927?w=600" },
+            { brand: "Lamborghini", model: "Revuelto", year: 2024, hp: 1015, price: 600000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=600" },
+            { brand: "Lamborghini", model: "Countach LPI", year: 2022, hp: 814, price: 2600000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600" },
+            { brand: "Lamborghini", model: "Diablo", year: 1990, hp: 485, price: 350000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1519245659620-e859806a8d3b?w=600" },
+            { brand: "Lamborghini", model: "Murciélago", year: 2001, hp: 580, price: 280000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1507136566006-cfc505b114fc?w=600" },
+            { brand: "Lamborghini", model: "Gallardo", year: 2003, hp: 520, price: 180000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1535448033526-c0e85c9e6968?w=600" },
+            
+            // PORSCHE 🇩🇪
+            { brand: "Porsche", model: "911 Turbo S", year: 2020, hp: 650, price: 220000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?w=600" },
+            { brand: "Porsche", model: "911 GT3 RS", year: 2022, hp: 525, price: 250000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1611651338412-8403fa8b3599?w=600" },
+            { brand: "Porsche", model: "Taycan Turbo S", year: 2020, hp: 761, price: 190000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1619405399517-d7fce0f13302?w=600" },
+            { brand: "Porsche", model: "918 Spyder", year: 2013, hp: 887, price: 1700000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=600" },
+            { brand: "Porsche", model: "Cayenne Turbo GT", year: 2022, hp: 640, price: 200000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1517994112540-009c47ea476b?w=600" },
+            { brand: "Porsche", model: "Panamera", year: 2021, hp: 630, price: 180000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600" },
+            { brand: "Porsche", model: "Boxster", year: 2021, hp: 300, price: 65000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1614200187524-dc4b892acf16?w=600" },
+            { brand: "Porsche", model: "Cayman GT4", year: 2020, hp: 420, price: 100000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1580274455191-1c62238fa333?w=600" },
+            
+            // BMW 🇩🇪
+            { brand: "BMW", model: "M3 Competition", year: 2021, hp: 510, price: 95000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=600" },
+            { brand: "BMW", model: "M5 CS", year: 2021, hp: 635, price: 145000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=600" },
+            { brand: "BMW", model: "M8 Competition", year: 2020, hp: 625, price: 155000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1607853202273-797f1c22a38e?w=600" },
+            { brand: "BMW", model: "i8", year: 2014, hp: 374, price: 165000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1556189250-72ba954cfc2b?w=600" },
+            { brand: "BMW", model: "M4 CSL", year: 2022, hp: 550, price: 140000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1541348263662-e068662d82af?w=600" },
+            { brand: "BMW", model: "Z4 M40i", year: 2019, hp: 340, price: 65000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=600" },
+            { brand: "BMW", model: "X5 M", year: 2020, hp: 625, price: 120000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1516820612845-a13894592046?w=600" },
+            
+            // MERCEDES 🇩🇪
+            { brand: "Mercedes", model: "AMG GT Black Series", year: 2021, hp: 730, price: 350000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=600" },
+            { brand: "Mercedes", model: "S63 AMG", year: 2021, hp: 612, price: 180000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1563720360172-67b8f3dce741?w=600" },
+            { brand: "Mercedes", model: "G63 AMG", year: 2021, hp: 585, price: 180000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1520031441872-265e4ff70366?w=600" },
+            { brand: "Mercedes", model: "AMG One", year: 2022, hp: 1063, price: 2750000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=600" },
+            { brand: "Mercedes", model: "SLS AMG", year: 2010, hp: 571, price: 250000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1514867644123-6385d58d3cd4?w=600" },
+            { brand: "Mercedes", model: "C63 AMG", year: 2021, hp: 510, price: 95000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600" },
+            { brand: "Mercedes", model: "EQS AMG", year: 2022, hp: 751, price: 170000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1633434634611-25afd0cf8b77?w=600" },
+            
+            // AUDI 🇩🇪
+            { brand: "Audi", model: "R8 V10 Plus", year: 2019, hp: 620, price: 200000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1616455579100-2ceaa4eb2d37?w=600" },
+            { brand: "Audi", model: "RS6 Avant", year: 2020, hp: 600, price: 120000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?w=600" },
+            { brand: "Audi", model: "RS7 Sportback", year: 2020, hp: 600, price: 130000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1542362567-b07e54358753?w=600" },
+            { brand: "Audi", model: "e-tron GT RS", year: 2021, hp: 646, price: 145000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1614200179396-2bdb77ebf81b?w=600" },
+            { brand: "Audi", model: "TT RS", year: 2019, hp: 400, price: 70000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600" },
+            { brand: "Audi", model: "RS Q8", year: 2020, hp: 600, price: 140000, country: "🇩🇪", img: "https://images.unsplash.com/photo-1536700503339-1e4b06520771?w=600" },
+            
+            // MCLAREN 🇬🇧
+            { brand: "McLaren", model: "P1", year: 2013, hp: 916, price: 2000000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600" },
+            { brand: "McLaren", model: "720S", year: 2017, hp: 720, price: 300000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1518987048-93e29571e732?w=600" },
+            { brand: "McLaren", model: "765LT", year: 2020, hp: 765, price: 380000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600" },
+            { brand: "McLaren", model: "Senna", year: 2018, hp: 800, price: 1000000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600" },
+            { brand: "McLaren", model: "Speedtail", year: 2020, hp: 1070, price: 2500000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600" },
+            { brand: "McLaren", model: "Artura", year: 2022, hp: 680, price: 240000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1574950578143-858c6fc58922?w=600" },
+            
+            // BUGATTI 🇫🇷
+            { brand: "Bugatti", model: "Chiron Super Sport", year: 2021, hp: 1600, price: 3900000, country: "🇫🇷", img: "https://images.unsplash.com/photo-1601055903647-ddf1ee9701b7?w=600" },
+            { brand: "Bugatti", model: "Veyron", year: 2005, hp: 1001, price: 1800000, country: "🇫🇷", img: "https://images.unsplash.com/photo-1545558014-8692077e9b5c?w=600" },
+            { brand: "Bugatti", model: "Divo", year: 2019, hp: 1500, price: 5800000, country: "🇫🇷", img: "https://images.unsplash.com/photo-1551830820-330a71b99659?w=600" },
+            { brand: "Bugatti", model: "La Voiture Noire", year: 2019, hp: 1500, price: 18700000, country: "🇫🇷", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600" },
+            { brand: "Bugatti", model: "Bolide", year: 2024, hp: 1850, price: 4000000, country: "🇫🇷", img: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600" },
+            
+            // KOENIGSEGG 🇸🇪
+            { brand: "Koenigsegg", model: "Jesko Absolut", year: 2022, hp: 1600, price: 3400000, country: "🇸🇪", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600" },
+            { brand: "Koenigsegg", model: "Regera", year: 2016, hp: 1500, price: 2200000, country: "🇸🇪", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600" },
+            { brand: "Koenigsegg", model: "Agera RS", year: 2015, hp: 1360, price: 2500000, country: "🇸🇪", img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600" },
+            { brand: "Koenigsegg", model: "Gemera", year: 2020, hp: 1700, price: 1900000, country: "🇸🇪", img: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600" },
+            
+            // TESLA 🇺🇸
+            { brand: "Tesla", model: "Model S Plaid", year: 2021, hp: 1020, price: 140000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=600" },
+            { brand: "Tesla", model: "Model X Plaid", year: 2021, hp: 1020, price: 150000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1562911791-c7a97b729ec5?w=600" },
+            { brand: "Tesla", model: "Roadster", year: 2024, hp: 1000, price: 250000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1620891549027-942fdc95d3f5?w=600" },
+            { brand: "Tesla", model: "Cybertruck", year: 2024, hp: 845, price: 100000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600" },
+            { brand: "Tesla", model: "Model 3 Performance", year: 2021, hp: 510, price: 60000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1561580125-028ee3bd62eb?w=600" },
+            
+            // FORD 🇺🇸
+            { brand: "Ford", model: "Mustang GT", year: 2021, hp: 450, price: 55000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1584345604476-8ec5f82d718d?w=600" },
+            { brand: "Ford", model: "GT", year: 2017, hp: 660, price: 500000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600" },
+            { brand: "Ford", model: "Shelby GT500", year: 2020, hp: 760, price: 80000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1612544448445-b8232cff3b6c?w=600" },
+            { brand: "Ford", model: "Focus RS", year: 2016, hp: 350, price: 45000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600" },
+            { brand: "Ford", model: "Bronco Raptor", year: 2022, hp: 418, price: 75000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1519245659620-e859806a8d3b?w=600" },
+            
+            // CHEVROLET 🇺🇸
+            { brand: "Chevrolet", model: "Corvette C8 Z06", year: 2023, hp: 670, price: 115000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600" },
+            { brand: "Chevrolet", model: "Camaro ZL1", year: 2021, hp: 650, price: 70000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1603553329474-99f95f35394f?w=600" },
+            { brand: "Chevrolet", model: "Corvette Stingray", year: 2020, hp: 495, price: 65000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?w=600" },
+            
+            // DODGE 🇺🇸
+            { brand: "Dodge", model: "Challenger SRT Hellcat", year: 2021, hp: 807, price: 85000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1593055357429-62b6cb8a5c7d?w=600" },
+            { brand: "Dodge", model: "Viper ACR", year: 2016, hp: 645, price: 150000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600" },
+            { brand: "Dodge", model: "Charger SRT Hellcat", year: 2021, hp: 717, price: 75000, country: "🇺🇸", img: "https://images.unsplash.com/photo-1612544448445-b8232cff3b6c?w=600" },
+            
+            // NISSAN 🇯🇵
+            { brand: "Nissan", model: "GT-R Nismo", year: 2021, hp: 600, price: 215000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1565799484324-5d7d9e6e5e91?w=600" },
+            { brand: "Nissan", model: "370Z", year: 2020, hp: 332, price: 45000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1580274455191-1c62238fa333?w=600" },
+            { brand: "Nissan", model: "Skyline R34 GT-R", year: 1999, hp: 280, price: 150000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600" },
+            { brand: "Nissan", model: "Fairlady Z", year: 2023, hp: 400, price: 55000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1553440569-bcc63803a83d?w=600" },
+            
+            // TOYOTA 🇯🇵
+            { brand: "Toyota", model: "Supra GR", year: 2020, hp: 382, price: 55000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?w=600" },
+            { brand: "Toyota", model: "GR86", year: 2022, hp: 228, price: 30000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600" },
+            { brand: "Toyota", model: "AE86 Trueno", year: 1985, hp: 130, price: 80000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1547744152-14d985cb937f?w=600" },
+            { brand: "Toyota", model: "Land Cruiser", year: 2022, hp: 409, price: 90000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1519245659620-e859806a8d3b?w=600" },
+            { brand: "Toyota", model: "GR Yaris", year: 2021, hp: 268, price: 40000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1609521263047-f8f205293f24?w=600" },
+            
+            // HONDA 🇯🇵
+            { brand: "Honda", model: "NSX", year: 2017, hp: 573, price: 170000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1580274455191-1c62238fa333?w=600" },
+            { brand: "Honda", model: "Civic Type R", year: 2023, hp: 316, price: 45000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1609521263047-f8f205293f24?w=600" },
+            { brand: "Honda", model: "S2000", year: 2009, hp: 237, price: 50000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600" },
+            
+            // SUBARU 🇯🇵
+            { brand: "Subaru", model: "WRX STI", year: 2021, hp: 310, price: 45000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1580274455191-1c62238fa333?w=600" },
+            { brand: "Subaru", model: "BRZ", year: 2022, hp: 228, price: 30000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600" },
+            
+            // MAZDA 🇯🇵
+            { brand: "Mazda", model: "MX-5 Miata", year: 2021, hp: 181, price: 28000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600" },
+            { brand: "Mazda", model: "RX-7 FD", year: 1995, hp: 276, price: 80000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1553440569-bcc63803a83d?w=600" },
+            { brand: "Mazda", model: "RX-8", year: 2008, hp: 232, price: 25000, country: "🇯🇵", img: "https://images.unsplash.com/photo-1547744152-14d985cb937f?w=600" },
+            
+            // ALPINE / RENAULT 🇫🇷
+            { brand: "Alpine", model: "A110 S", year: 2019, hp: 292, price: 70000, country: "🇫🇷", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600" },
+            { brand: "Alpine", model: "A110 R", year: 2023, hp: 300, price: 85000, country: "🇫🇷", img: "https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?w=600" },
+            { brand: "Renault", model: "Mégane RS Trophy", year: 2020, hp: 300, price: 45000, country: "🇫🇷", img: "https://images.unsplash.com/photo-1609521263047-f8f205293f24?w=600" },
+            { brand: "Renault", model: "Clio RS", year: 2018, hp: 220, price: 28000, country: "🇫🇷", img: "https://images.unsplash.com/photo-1553440569-bcc63803a83d?w=600" },
+            
+            // PEUGEOT 🇫🇷
+            { brand: "Peugeot", model: "508 PSE", year: 2021, hp: 360, price: 70000, country: "🇫🇷", img: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=600" },
+            { brand: "Peugeot", model: "208 GTI", year: 2015, hp: 208, price: 25000, country: "🇫🇷", img: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600" },
+            { brand: "Peugeot", model: "RCZ R", year: 2014, hp: 270, price: 35000, country: "🇫🇷", img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600" },
+            
+            // ASTON MARTIN 🇬🇧
+            { brand: "Aston Martin", model: "DB11", year: 2016, hp: 630, price: 220000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=600" },
+            { brand: "Aston Martin", model: "Vantage", year: 2019, hp: 503, price: 160000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600" },
+            { brand: "Aston Martin", model: "DBS Superleggera", year: 2018, hp: 725, price: 320000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600" },
+            { brand: "Aston Martin", model: "Valkyrie", year: 2022, hp: 1160, price: 3200000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600" },
+            
+            // JAGUAR 🇬🇧
+            { brand: "Jaguar", model: "F-Type R", year: 2021, hp: 575, price: 105000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=600" },
+            { brand: "Jaguar", model: "XJ220", year: 1992, hp: 542, price: 700000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600" },
+            
+            // ROLLS-ROYCE 🇬🇧
+            { brand: "Rolls-Royce", model: "Phantom", year: 2021, hp: 563, price: 460000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=600" },
+            { brand: "Rolls-Royce", model: "Cullinan Black Badge", year: 2021, hp: 600, price: 420000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1563720360172-67b8f3dce741?w=600" },
+            { brand: "Rolls-Royce", model: "Wraith", year: 2020, hp: 624, price: 350000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1520031441872-265e4ff70366?w=600" },
+            
+            // BENTLEY 🇬🇧
+            { brand: "Bentley", model: "Continental GT", year: 2021, hp: 659, price: 240000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1563720360172-67b8f3dce741?w=600" },
+            { brand: "Bentley", model: "Flying Spur", year: 2020, hp: 626, price: 220000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=600" },
+            
+            // MASERATI 🇮🇹
+            { brand: "Maserati", model: "MC20", year: 2021, hp: 630, price: 220000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=600" },
+            { brand: "Maserati", model: "Ghibli Trofeo", year: 2021, hp: 580, price: 130000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1563720360172-67b8f3dce741?w=600" },
+            { brand: "Maserati", model: "Levante Trofeo", year: 2021, hp: 590, price: 170000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600" },
+            
+            // ALFA ROMEO 🇮🇹
+            { brand: "Alfa Romeo", model: "Giulia Quadrifoglio", year: 2021, hp: 505, price: 85000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?w=600" },
+            { brand: "Alfa Romeo", model: "Stelvio Quadrifoglio", year: 2021, hp: 505, price: 95000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600" },
+            { brand: "Alfa Romeo", model: "4C", year: 2015, hp: 237, price: 65000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600" },
+            
+            // LOTUS 🇬🇧
+            { brand: "Lotus", model: "Emira", year: 2022, hp: 400, price: 95000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600" },
+            { brand: "Lotus", model: "Evija", year: 2024, hp: 2000, price: 2300000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600" },
+            { brand: "Lotus", model: "Elise", year: 2020, hp: 243, price: 55000, country: "🇬🇧", img: "https://images.unsplash.com/photo-1580274455191-1c62238fa333?w=600" },
+            
+            // PAGANI 🇮🇹
+            { brand: "Pagani", model: "Huayra BC", year: 2016, hp: 800, price: 2800000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600" },
+            { brand: "Pagani", model: "Zonda Cinque", year: 2009, hp: 678, price: 2500000, country: "🇮🇹", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600" },
+            
+            // RIMAC 🇭🇷
+            { brand: "Rimac", model: "Nevera", year: 2023, hp: 1914, price: 2400000, country: "🇭🇷", img: "https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?w=600" },
+        ];
+
+        // ==========================================
+        // 🎮 GAME STATE
+        // ==========================================
+        let gameState = {
+            level: 1,
+            xp: 0,
+            xpNeeded: 100,
+            streak: 0,
+            rounds: 0,
+            selectedCardIndex: null,
+            currentCars: [],
+            choices: { kiss: null, drive: null, crash: null },
+            stats: {
+                kiss: {},
+                drive: {},
+                crash: {}
+            }
+        };
+
+        // Load from localStorage
+        function loadGame() {
+            const saved = localStorage.getItem('carLoveGame');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                gameState = { ...gameState, ...parsed };
+            }
+            updateUI();
+        }
+
+        // Save to localStorage
+        function saveGame() {
+            localStorage.setItem('carLoveGame', JSON.stringify(gameState));
+        }
+
+        // ==========================================
+        // 🔊 AUDIO SYSTEM
+        // ==========================================
+        let audioContext;
+
+        function initAudio() {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playSound(type) {
+            if (!audioContext) initAudio();
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            switch(type) {
+                case 'kiss':
+                    // Smack sound - quick pop
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.1);
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.15);
+                    break;
+                    
+                case 'drive':
+                    // Engine purr
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(80, audioContext.currentTime);
+                    oscillator.frequency.linearRampToValueAtTime(150, audioContext.currentTime + 0.3);
+                    oscillator.frequency.linearRampToValueAtTime(100, audioContext.currentTime + 0.8);
+                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gainNode.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + 0.3);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.8);
+                    break;
+                    
+                case 'crash':
+                    // Crash sound - noise burst
+                    const bufferSize = audioContext.sampleRate * 0.5;
+                    const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioContext.sampleRate * 0.1));
+                    }
+                    const noise = audioContext.createBufferSource();
+                    noise.buffer = buffer;
+                    const noiseGain = audioContext.createGain();
+                    noiseGain.gain.setValueAtTime(0.5, audioContext.currentTime);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                    noise.connect(noiseGain);
+                    noiseGain.connect(audioContext.destination);
+                    noise.start();
+                    
+                    // Low impact
+                    const impact = audioContext.createOscillator();
+                    const impactGain = audioContext.createGain();
+                    impact.connect(impactGain);
+                    impactGain.connect(audioContext.destination);
+                    impact.frequency.setValueAtTime(100, audioContext.currentTime);
+                    impact.frequency.exponentialRampToValueAtTime(30, audioContext.currentTime + 0.3);
+                    impactGain.gain.setValueAtTime(0.4, audioContext.currentTime);
+                    impactGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                    impact.start();
+                    impact.stop(audioContext.currentTime + 0.4);
+                    break;
+                    
+                case 'levelup':
+                    // Victory jingle
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0, audioContext.currentTime + i * 0.15);
+                        gain.gain.linearRampToValueAtTime(0.2, audioContext.currentTime + i * 0.15 + 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * 0.15 + 0.4);
+                        osc.start(audioContext.currentTime + i * 0.15);
+                        osc.stop(audioContext.currentTime + i * 0.15 + 0.4);
+                    });
+                    break;
+            }
+        }
+
+        // ==========================================
+        // 🎨 UI FUNCTIONS
+        // ==========================================
+        function formatPrice(price) {
+            if (price >= 1000000) {
+                return (price / 1000000).toFixed(1) + 'M €';
+            }
+            return price.toLocaleString('fr-FR') + ' €';
+        }
+
+        function renderCards() {
+            const container = document.getElementById('carCards');
+            container.innerHTML = '';
+            
+            gameState.currentCars.forEach((car, index) => {
+                const card = document.createElement('div');
+                card.className = 'car-card cursor-pointer transform transition-all duration-300';
+                card.dataset.index = index;
+                card.onclick = () => selectCard(index);
+                
+                card.innerHTML = `
+                    <div class="relative">
+                        <img src="${car.img}" alt="${car.brand} ${car.model}" 
+                             class="car-image" 
+                             onerror="this.src='https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600'">
+                        <div class="absolute top-3 right-3 text-3xl">${car.country}</div>
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-4">
+                            <h3 class="text-xl font-bold">${car.brand}</h3>
+                            <h4 class="text-2xl font-black text-cyan-400">${car.model}</h4>
+                            <p class="text-gray-300">${car.year}</p>
+                        </div>
+                        <div class="cracks" id="cracks-${index}"></div>
+                        <div class="crash-overlay" id="overlay-${index}">
+                            <div class="crash-text">💥 Aïe j'ai mal !</div>
+                            <div class="text-white text-xl mt-2">CRASH!</div>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <span class="text-orange-400 font-bold">⚡ ${car.hp} ch</span>
+                            </div>
+                            <div class="text-green-400 font-bold">${formatPrice(car.price)}</div>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        function selectCard(index) {
+            // Reset previous selection
+            document.querySelectorAll('.car-card').forEach(card => {
+                card.classList.remove('selected', 'pulse');
+            });
+            
+            // Select new card
+            const card = document.querySelector(`.car-card[data-index="${index}"]`);
+            card.classList.add('selected', 'pulse');
+            gameState.selectedCardIndex = index;
+            
+            // Enable buttons
+            document.getElementById('kissBtn').disabled = false;
+            document.getElementById('driveBtn').disabled = false;
+            document.getElementById('crashBtn').disabled = false;
+        }
+
+        function performAction(action) {
+            if (gameState.selectedCardIndex === null) return;
+            
+            const index = gameState.selectedCardIndex;
+            const car = gameState.currentCars[index];
+            const card = document.querySelector(`.car-card[data-index="${index}"]`);
+            
+            playSound(action);
+            
+            // Record choice
+            gameState.choices[action] = car;
+            
+            // Update stats
+            const brandKey = car.brand;
+            if (!gameState.stats[action][brandKey]) {
+                gameState.stats[action][brandKey] = 0;
+            }
+            gameState.stats[action][brandKey]++;
+            
+            // Apply animation
+            card.classList.remove('selected', 'pulse');
+            
+            switch(action) {
+                case 'kiss':
+                    card.classList.add('kiss-selected');
+                    createFloatingHearts(card);
+                    break;
+                case 'drive':
+                    card.classList.add('drive-selected');
+                    break;
+                case 'crash':
+                    card.classList.add('crash-selected');
+                    document.getElementById(`cracks-${index}`).classList.add('active');
+                    document.getElementById(`overlay-${index}`).classList.add('active');
+                    break;
+            }
+            
+            // Remove from available cars
+            gameState.currentCars.splice(index, 1);
+            
+            // Check if round complete
+            if (Object.values(gameState.choices).filter(c => c !== null).length === 3) {
+                completeRound();
+            } else {
+                // Wait and refresh available cars display
+                setTimeout(() => {
+                    gameState.selectedCardIndex = null;
+                    document.getElementById('kissBtn').disabled = true;
+                    document.getElementById('driveBtn').disabled = true;
+                    document.getElementById('crashBtn').disabled = true;
+                    
+                    // Remove the chosen card visually
+                    setTimeout(() => {
+                        renderCards();
+                    }, 500);
+                }, 1000);
+            }
+        }
+
+        function createFloatingHearts(card) {
+            const rect = card.getBoundingClientRect();
+            for (let i = 0; i < 5; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.textContent = '❤️';
+                heart.style.left = (rect.left + Math.random() * rect.width) + 'px';
+                heart.style.top = (rect.top + rect.height / 2) + 'px';
+                heart.style.animationDelay = (i * 0.1) + 's';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 1500);
+            }
+        }
+
+        function completeRound() {
+            gameState.rounds++;
+            gameState.streak++;
+            
+            // XP calculation
+            let xpGain = 10;
+            xpGain += gameState.streak * 2; // Streak bonus
+            
+            gameState.xp += xpGain;
+            
+            // Level up check
+            while (gameState.xp >= gameState.xpNeeded) {
+                gameState.xp -= gameState.xpNeeded;
+                gameState.level++;
+                gameState.xpNeeded = Math.floor(gameState.xpNeeded * 1.5);
+                playSound('levelup');
+                createConfetti();
+            }
+            
+            updateUI();
+            saveGame();
+            
+            // Show completion message
+            document.getElementById('instructions').innerHTML = `
+                <div class="text-xl">
+                    🎉 Round terminé ! +${xpGain} XP (🔥 Streak: ${gameState.streak})
+                </div>
+            `;
+            
+            // Auto start new round after delay
+            setTimeout(() => {
+                newRound();
+            }, 2000);
+        }
+
+        function newRound() {
+            // Reset choices
+            gameState.choices = { kiss: null, drive: null, crash: null };
+            gameState.selectedCardIndex = null;
+            
+            // Get 3 random cars
+            const shuffled = [...cars].sort(() => Math.random() - 0.5);
+            gameState.currentCars = shuffled.slice(0, 3);
+            
+            // Disable buttons
+            document.getElementById('kissBtn').disabled = true;
+            document.getElementById('driveBtn').disabled = true;
+            document.getElementById('crashBtn').disabled = true;
+            
+            // Reset instructions
+            document.getElementById('instructions').innerHTML = `
+                <p>Choisis une voiture puis clique sur ton action ! 🎮</p>
+            `;
+            
+            renderCards();
+            updateUI();
+            saveGame();
+        }
+
+        function updateUI() {
+            document.getElementById('level').textContent = gameState.level;
+            document.getElementById('xp').textContent = gameState.xp;
+            document.getElementById('xpNeeded').textContent = gameState.xpNeeded;
+            document.getElementById('xpFill').style.width = (gameState.xp / gameState.xpNeeded * 100) + '%';
+            document.getElementById('streak').textContent = gameState.streak;
+            document.getElementById('rounds').textContent = gameState.rounds;
+            
+            // Update brand wars
+            updateBrandWars();
+        }
+
+        function updateBrandWars() {
+            const getMostPopular = (stats) => {
+                let max = 0;
+                let winner = '-';
+                for (const [brand, count] of Object.entries(stats)) {
+                    if (count > max) {
+                        max = count;
+                        winner = `${brand} (${count})`;
+                    }
+                }
+                return winner;
+            };
+            
+            document.getElementById('mostKissed').textContent = getMostPopular(gameState.stats.kiss);
+            document.getElementById('mostDriven').textContent = getMostPopular(gameState.stats.drive);
+            document.getElementById('mostCrashed').textContent = getMostPopular(gameState.stats.crash);
+        }
+
+        function createConfetti() {
+            const colors = ['#ff0080', '#00d4ff', '#b000ff', '#00ff88', '#ff6b00', '#ffff00'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * window.innerWidth + 'px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            localStorage.setItem('carLoveTheme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+        }
+
+        function showLeaderboard() {
+            const modal = document.getElementById('leaderboardModal');
+            const content = document.getElementById('leaderboardContent');
+            
+            // Generate leaderboard content
+            let html = `
+                <div class="grid gap-4">
+                    <div class="bg-gradient-to-r from-pink-900/50 to-purple-900/50 p-4 rounded-lg">
+                        <h3 class="text-lg font-bold mb-2">❤️ Marques les plus Kissées</h3>
+                        <div class="space-y-2">
+            `;
+            
+            const sortedKiss = Object.entries(gameState.stats.kiss).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            sortedKiss.forEach(([brand, count], i) => {
+                html += `<div class="flex justify-between"><span>${i + 1}. ${brand}</span><span class="text-pink-400">${count}</span></div>`;
+            });
+            if (sortedKiss.length === 0) html += '<div class="text-gray-500">Aucune donnée</div>';
+            
+            html += `
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-cyan-900/50 to-blue-900/50 p-4 rounded-lg">
+                        <h3 class="text-lg font-bold mb-2">🚗 Marques les plus Conduites</h3>
+                        <div class="space-y-2">
+            `;
+            
+            const sortedDrive = Object.entries(gameState.stats.drive).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            sortedDrive.forEach(([brand, count], i) => {
+                html += `<div class="flex justify-between"><span>${i + 1}. ${brand}</span><span class="text-cyan-400">${count}</span></div>`;
+            });
+            if (sortedDrive.length === 0) html += '<div class="text-gray-500">Aucune donnée</div>';
+            
+            html += `
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-red-900/50 to-orange-900/50 p-4 rounded-lg">
+                        <h3 class="text-lg font-bold mb-2">💥 Marques les plus Crashées</h3>
+                        <div class="space-y-2">
+            `;
+            
+            const sortedCrash = Object.entries(gameState.stats.crash).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            sortedCrash.forEach(([brand, count], i) => {
+                html += `<div class="flex justify-between"><span>${i + 1}. ${brand}</span><span class="text-red-400">${count}</span></div>`;
+            });
+            if (sortedCrash.length === 0) html += '<div class="text-gray-500">Aucune donnée</div>';
+            
+            html += `
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-purple-900/50 to-indigo-900/50 p-4 rounded-lg">
+                        <h3 class="text-lg font-bold mb-2">📊 Statistiques Globales</h3>
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div>
+                                <div class="text-3xl font-bold text-purple-400">${gameState.rounds}</div>
+                                <div class="text-sm text-gray-400">Rounds joués</div>
+                            </div>
+                            <div>
+                                <div class="text-3xl font-bold text-green-400">${gameState.level}</div>
+                                <div class="text-sm text-gray-400">Niveau actuel</div>
+                            </div>
+                            <div>
+                                <div class="text-3xl font-bold text-orange-400">${gameState.streak}</div>
+                                <div class="text-sm text-gray-400">Streak actuel</div>
+                            </div>
+                            <div>
+                                <div class="text-3xl font-bold text-cyan-400">${cars.length}</div>
+                                <div class="text-sm text-gray-400">Voitures en base</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            content.innerHTML = html;
+            modal.classList.remove('hidden');
+        }
+
+        function closeLeaderboard() {
+            document.getElementById('leaderboardModal').classList.add('hidden');
+        }
+
+        function resetGame() {
+            if (confirm('Es-tu sûr de vouloir réinitialiser toute ta progression ? 🤔')) {
+                gameState = {
+                    level: 1,
+                    xp: 0,
+                    xpNeeded: 100,
+                    streak: 0,
+                    rounds: 0,
+                    selectedCardIndex: null,
+                    currentCars: [],
+                    choices: { kiss: null, drive: null, crash: null },
+                    stats: {
+                        kiss: {},
+                        drive: {},
+                        crash: {}
+                    }
+                };
+                localStorage.removeItem('carLoveGame');
+                updateUI();
+                newRound();
+            }
+        }
+
+        // ==========================================
+        // 🚀 INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load saved theme
+            if (localStorage.getItem('carLoveTheme') === 'light') {
+                document.body.classList.add('light-mode');
+            }
+            
+            loadGame();
+            newRound();
+            
+            // Initialize audio on first interaction
+            document.addEventListener('click', () => {
+                if (!audioContext) initAudio();
+            }, { once: true });
+        });
+
+        // Close modal on outside click
+        document.getElementById('leaderboardModal').addEventListener('click', (e) => {
+            if (e.target.id === 'leaderboardModal') {
+                closeLeaderboard();
+            }
+        });
+    </script>
+</body>
+</html>
